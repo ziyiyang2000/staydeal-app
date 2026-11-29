@@ -7,7 +7,7 @@
 **酒店多平台比价、90 天价格走势与降价提醒的全栈 Web 应用。**
 
 [![CI](https://github.com/ziyiyang2000/staydeal-app/actions/workflows/ci.yml/badge.svg)](https://github.com/ziyiyang2000/staydeal-app/actions/workflows/ci.yml)
-![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-6-2d3748?logo=prisma)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?logo=tailwindcss&logoColor=white)
@@ -49,22 +49,22 @@
 
 ## 技术栈
 
-| 层     | 选型                                                                              |
-| ------ | --------------------------------------------------------------------------------- |
-| 框架   | Next.js 15（App Router、React Server Components、Server Actions、Route Handlers） |
-| 语言   | TypeScript（strict 模式）                                                         |
-| UI     | Tailwind CSS v4、shadcn/ui 风格组件（基于 Radix）、Recharts、next-themes          |
-| 数据   | Prisma；本地 SQLite，生产 PostgreSQL（自动切换）                                  |
-| 认证   | Auth.js / NextAuth v4                                                             |
-| 校验   | Zod v4                                                                            |
-| 测试   | Vitest 单元测试，Playwright 端到端测试                                            |
-| 工程化 | ESLint 9、Prettier、GitHub Actions、Docker                                        |
+| 层     | 选型                                                                                         |
+| ------ | -------------------------------------------------------------------------------------------- |
+| 框架   | Next.js 16（App Router、Turbopack、React Server Components、Server Actions、Route Handlers） |
+| 语言   | TypeScript（strict 模式）                                                                    |
+| UI     | Tailwind CSS v4、shadcn/ui 风格组件（基于 Radix）、Recharts、next-themes                     |
+| 数据   | Prisma；本地 SQLite，生产 PostgreSQL（自动切换）                                             |
+| 认证   | Auth.js / NextAuth v4                                                                        |
+| 校验   | Zod v4                                                                                       |
+| 测试   | Vitest 单元测试，Playwright 端到端测试                                                       |
+| 工程化 | ESLint 9、Prettier、GitHub Actions、Docker                                                   |
 
 ## 架构
 
 ```mermaid
 flowchart LR
-  UI["浏览器<br/>RSC + 客户端组件"] --> MW["中间件（登录保护）"] --> Pages["页面"]
+  UI["浏览器<br/>RSC + 客户端组件"] --> MW["Proxy（登录保护）"] --> Pages["页面"]
   UI --> Actions["Server Actions"]
   Pages --> Search["搜索 / 酒店服务"]
   API["/api/hotels"] --> Search

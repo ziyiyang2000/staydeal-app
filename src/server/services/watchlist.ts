@@ -50,12 +50,18 @@ export async function getWatchlist(userId: string) {
 export type WatchlistEntry = Awaited<ReturnType<typeof getWatchlist>>[number];
 
 export async function getAlerts(userId: string, take = 20) {
-  return db.priceAlert.findMany({
+  const alerts = await db.priceAlert.findMany({
     where: { userId },
     include: { hotel: { select: { name: true, slug: true, city: true } }, provider: true },
     orderBy: { createdAt: "desc" },
     take,
   });
+  const now = Date.now();
+  // Relative age in whole days (negative = past), used for "2 days ago" labels.
+  return alerts.map((a) => ({
+    ...a,
+    ageDays: Math.round((a.createdAt.getTime() - now) / 86_400_000),
+  }));
 }
 
 export async function unreadAlertCount(userId: string) {

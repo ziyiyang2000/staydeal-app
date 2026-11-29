@@ -11,6 +11,7 @@ export interface AlertItem {
   previousCents: number;
   currentCents: number;
   createdAt: Date;
+  ageDays: number;
   readAt: Date | null;
   hotel: { name: string; slug: string; city: string };
   provider: { name: string };
@@ -40,7 +41,6 @@ export function AlertList({
       {alerts.map((a) => {
         const target = a.reason === "target_reached";
         const drop = (a.previousCents - a.currentCents) / a.previousCents;
-        const days = Math.round((a.createdAt.getTime() - Date.now()) / 86_400_000);
         const values = {
           from: formatMoney(a.previousCents, locale),
           to: formatMoney(a.currentCents, locale),
@@ -63,7 +63,7 @@ export function AlertList({
                 </span>
               </p>
               <p className="text-muted-foreground mt-0.5 text-xs">
-                {rtf.format(days, "day")} · -{Math.round(drop * 100)}%
+                {rtf.format(a.ageDays, "day")} · -{Math.round(drop * 100)}%
               </p>
             </div>
             {!a.readAt && <Badge variant="destructive">{t.watchlist.new}</Badge>}
