@@ -1,9 +1,8 @@
-/* eslint-disable no-console */
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "@prisma/client";
 import { serializeAmenities, type Amenity } from "../src/lib/amenities";
 import { addDays, startOfUtcDay } from "../src/lib/dates";
-import { hashString, mulberry32, pick } from "../src/lib/random";
+import { hashString, mulberry32 } from "../src/lib/random";
 import { MOCK_PROVIDERS } from "../src/server/providers/registry";
 import { BRANDS, CITIES, STYLE_PROFILE } from "./data/catalog";
 
