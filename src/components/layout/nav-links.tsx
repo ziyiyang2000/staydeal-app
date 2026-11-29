@@ -4,10 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-export function NavLinks({ links }: { links: { href: string; label: string }[] }) {
+export function NavLinks({
+  links,
+  className,
+}: {
+  links: { href: string; label: string }[];
+  className?: string;
+}) {
   const pathname = usePathname();
   return (
-    <nav className="ml-4 hidden items-center gap-1 md:flex">
+    <nav className={cn("ml-4 hidden items-center gap-1 md:flex", className)}>
       {links.map((link) => {
         const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
         return (

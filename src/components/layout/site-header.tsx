@@ -13,18 +13,17 @@ export async function SiteHeader() {
   const [{ t }, session] = await Promise.all([getI18n(), getSession()]);
   const user = session?.user;
   const unread = user?.id ? await unreadAlertCount(user.id) : 0;
+  const links = [
+    { href: "/search", label: t.nav.search },
+    { href: "/watchlist", label: t.nav.watchlist },
+    { href: "/dashboard", label: t.nav.dashboard },
+  ];
 
   return (
     <header className="bg-background/80 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40 border-b backdrop-blur-lg">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
         <Logo />
-        <NavLinks
-          links={[
-            { href: "/search", label: t.nav.search },
-            { href: "/watchlist", label: t.nav.watchlist },
-            { href: "/dashboard", label: t.nav.dashboard },
-          ]}
-        />
+        <NavLinks links={links} />
         <div className="ml-auto flex items-center gap-1">
           <LocaleSwitcher />
           <ThemeToggle />
@@ -41,6 +40,7 @@ export async function SiteHeader() {
           )}
         </div>
       </div>
+      <NavLinks links={links} className="ml-0 flex justify-center border-t px-4 py-1.5 md:hidden" />
     </header>
   );
 }
