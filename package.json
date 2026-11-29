@@ -23,11 +23,12 @@
     "test:e2e": "playwright test",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
-    "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts",
+    "db:reset": "prisma db push && tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
     "db:prepare": "node scripts/prepare-db.mjs",
-    "vercel-build": "node scripts/prepare-db.mjs && prisma generate && prisma db push --skip-generate && next build"
+    "vercel-build": "node scripts/prepare-db.mjs && prisma generate && prisma db push --skip-generate && next build",
+    "screenshots": "SCREENSHOTS=1 playwright test e2e/screenshots.spec.ts --project=chromium"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

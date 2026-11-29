@@ -42,7 +42,7 @@ export function SearchForm({
           list="city-options"
           placeholder={t.search.destinationPlaceholder}
           defaultValue={defaults.city}
-          className="border-0 px-0 shadow-none focus-visible:ring-0"
+          className="border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
           autoComplete="off"
         />
         <datalist id="city-options">
@@ -57,7 +57,7 @@ export function SearchForm({
           name="checkIn"
           type="date"
           defaultValue={toIsoDate(defaults.checkIn)}
-          className="border-0 px-0 shadow-none focus-visible:ring-0"
+          className="border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
         />
       </Field>
       <Field icon={<CalendarDays />} label={t.search.checkOut} htmlFor="checkOut">
@@ -66,7 +66,7 @@ export function SearchForm({
           name="checkOut"
           type="date"
           defaultValue={toIsoDate(defaults.checkOut)}
-          className="border-0 px-0 shadow-none focus-visible:ring-0"
+          className="border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
         />
       </Field>
       <Field icon={<Users />} label={t.search.guests} htmlFor="guests">
@@ -74,7 +74,7 @@ export function SearchForm({
           id="guests"
           name="guests"
           defaultValue={defaults.guests}
-          className="border-0 px-0 shadow-none focus-visible:ring-0"
+          className="border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
         >
           {[1, 2, 3, 4, 5, 6].map((n) => (
             <option key={n} value={n}>

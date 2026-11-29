@@ -1,20 +1,19 @@
 "use client";
 
 import { Loader2, Sparkles } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n/client";
-import { registerUser, type RegisterState } from "@/server/actions/auth";
+import { registerUser } from "@/server/actions/auth";
 
 const DEMO = { email: "demo@staydeal.dev", password: "demo1234" };
 
 export function AuthForm() {
   const { t } = useI18n();
-  const router = useRouter();
   const params = useSearchParams();
   const requested = params.get("callbackUrl");
   // Only follow same-origin relative paths (prevents open redirects).
@@ -23,38 +22,27 @@ export function AuthForm() {
   const [mode, setMode] = useState<"signin" | "register">("signin");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const [registerState, registerAction, registering] = useActionState<RegisterState, FormData>(
-    registerUser,
-    {
-      ok: false,
-    },
-  );
 
   async function login(email: string, password: string) {
     setError(null);
     const res = await signIn("credentials", { email, password, redirect: false });
-    if (res?.ok) {
-      router.push(callbackUrl);
-      router.refresh();
-    } else setError(t.auth.invalid);
+    // Full navigation so every server component re-renders with the new session.
+    if (res?.ok) window.location.assign(callbackUrl);
+    else setError(t.auth.invalid);
   }
 
-  // After a successful registration, sign the new user straight in.
-  const [registeredPassword, setRegisteredPassword] = useState("");
-  useEffect(() => {
-    if (registerState.ok && registerState.email) {
-      startTransition(() => login(registerState.email!, registeredPassword));
+  async function register(formData: FormData) {
+    setError(null);
+    const res = await registerUser({ ok: false }, formData);
+    if (!res.ok || !res.email) {
+      setError(res.error === "exists" ? t.auth.exists : t.auth.invalidForm);
+      return;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [registerState]);
+    // Sign the new user straight in.
+    await login(res.email, String(formData.get("password") ?? ""));
+  }
 
-  const busy = pending || registering;
-  const registerError =
-    registerState.error === "exists"
-      ? t.auth.exists
-      : registerState.error === "invalid"
-        ? t.auth.invalidForm
-        : null;
+  const busy = pending;
 
   return (
     <div className="space-y-6">
@@ -105,10 +93,7 @@ export function AuthForm() {
         <form
           className="space-y-4"
           data-testid="register-form"
-          action={(fd) => {
-            setRegisteredPassword(String(fd.get("password") ?? ""));
-            registerAction(fd);
-          }}
+          action={(fd) => startTransition(() => register(fd))}
         >
           <div className="space-y-1.5">
             <Label htmlFor="name">{t.auth.name}</Label>
@@ -129,9 +114,9 @@ export function AuthForm() {
               autoComplete="new-password"
             />
           </div>
-          {registerError && (
+          {error && (
             <p role="alert" className="text-destructive text-sm">
-              {registerError}
+              {error}
             </p>
           )}
           <Button type="submit" className="w-full" disabled={busy}>
