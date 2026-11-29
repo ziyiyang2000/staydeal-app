@@ -1,0 +1,122 @@
+// StayDeal data model.
+// Local development runs on SQLite; `scripts/prepare-db.mjs` switches the
+// provider to PostgreSQL when DATABASE_URL points at a Postgres instance
+// (e.g. on Vercel). Keep the schema portable: no enums, no native arrays.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String          @id @default(cuid())
+  email        String          @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  watchlist    WatchlistItem[]
+  alerts       PriceAlert[]
+}
+
+model Provider {
+  id        String          @id // slug, e.g. "voyagio"
+  name      String
+  website   String
+  color     String // hex colour used in charts
+  feeRate   Float           @default(0) // service fee applied on top of nightly rate
+  snapshots PriceSnapshot[]
+  alerts    PriceAlert[]
+}
+
+model Hotel {
+  id          String          @id @default(cuid())
+  slug        String          @unique
+  name        String
+  city        String
+  country     String
+  address     String
+  latitude    Float
+  longitude   Float
+  stars       Int
+  rating      Float // guest rating 0-10
+  reviewCount Int
+  description String
+  // Comma separated amenity keys (portable between SQLite and Postgres).
+  amenities   String
+  coverHue    Int             @default(210) // used to render a deterministic gradient cover
+  createdAt   DateTime        @default(now())
+  snapshots   PriceSnapshot[]
+  watchers    WatchlistItem[]
+  alerts      PriceAlert[]
+
+  @@index([city])
+  @@index([rating])
+}
+
+/// One observed nightly rate from one provider at one point in time.
+model PriceSnapshot {
+  id         String   @id @default(cuid())
+  hotelId    String
+  providerId String
+  // Nightly rate in minor units (cents) to avoid floating point errors.
+  priceCents Int
+  currency   String   @default("USD")
+  capturedAt DateTime @default(now())
+  hotel      Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([hotelId, capturedAt])
+  @@index([hotelId, providerId, capturedAt])
+}
+
+model WatchlistItem {
+  id               String       @id @default(cuid())
+  userId           String
+  hotelId          String
+  // Optional absolute target; alerts fire when the best price drops to or below it.
+  targetPriceCents Int?
+  // Minimum relative drop (0.05 = 5%) since the last seen price that triggers an alert.
+  dropThreshold    Float        @default(0.05)
+  lastSeenCents    Int?
+  lastCheckedAt    DateTime?
+  createdAt        DateTime     @default(now())
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hotel            Hotel        @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  alerts           PriceAlert[]
+
+  @@unique([userId, hotelId])
+}
+
+model PriceAlert {
+  id              String        @id @default(cuid())
+  userId          String
+  hotelId         String
+  watchlistItemId String
+  providerId      String
+  previousCents   Int
+  currentCents    Int
+  reason          String // "target_reached" | "price_drop"
+  readAt          DateTime?
+  createdAt       DateTime      @default(now())
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hotel           Hotel         @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  watchlistItem   WatchlistItem @relation(fields: [watchlistItemId], references: [id], onDelete: Cascade)
+  provider        Provider      @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+/// Audit trail of cron executions, shown on the dashboard.
+model CronRun {
+  id             String   @id @default(cuid())
+  startedAt      DateTime @default(now())
+  durationMs     Int
+  snapshotsAdded Int
+  alertsCreated  Int
+  watchesChecked Int
+}
