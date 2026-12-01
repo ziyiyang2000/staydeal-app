@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AMENITIES } from "./amenities";
+import { AMENITIES, isAmenity } from "./amenities";
 import { defaultStay, nightsBetween, parseIsoDate, toIsoDate } from "./dates";
 
 export const SORT_OPTIONS = ["deal", "price-asc", "price-desc", "rating"] as const;
@@ -19,7 +19,8 @@ const amenityList = z.preprocess(
   (v) => {
     if (v === undefined || v === null || v === "") return [];
     const list = Array.isArray(v) ? v : String(v).split(",");
-    return list.map((s) => String(s).trim()).filter(Boolean);
+    // Keep known amenities; a typo in one value must not drop the rest.
+    return list.map((s) => String(s).trim()).filter(isAmenity);
   },
   z.array(z.enum(AMENITIES)),
 );

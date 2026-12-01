@@ -52,7 +52,17 @@ describe("parseSearchParams", () => {
     });
     expect(f.guests).toBe(2);
     expect(f.sort).toBe("deal");
-    expect(f.amenities).toEqual([]);
+    // Unknown amenities are ignored; valid ones in the same list are kept.
+    expect(f.amenities).toEqual(["wifi"]);
+  });
+
+  it("keeps known amenities when mixed with unknown ones", () => {
+    const fromCsv = parseSearchParams({ amenities: "pool,jacuzzi,wifi,hot-tub" });
+    expect(fromCsv.amenities).toEqual(["pool", "wifi"]);
+    const fromRepeated = parseSearchParams(
+      new URLSearchParams("amenities=spa&amenities=unknown&amenities=gym"),
+    );
+    expect(fromRepeated.amenities).toEqual(["spa", "gym"]);
   });
 
   it("repairs inverted date ranges and swaps inverted prices", () => {
